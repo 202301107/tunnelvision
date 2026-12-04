@@ -34,6 +34,26 @@ export interface MonitorSample {
   ok: boolean;
 }
 
+/** One cell of the crowd-sourced zone map (geohash precision 7, ~150 m). */
+export interface ZoneCell {
+  geohash: string;
+  label: string;
+  /** Fraction of samples in this cell that failed, 0..1. */
+  outageRate: number;
+  /** Mean throughput observed in this cell, kbps. */
+  avgKbps: number;
+}
+
+/** Where the device is and where it is going. */
+export interface Position {
+  lat: number;
+  lng: number;
+  /** Ground speed, metres per second. */
+  speedMps: number;
+  /** Compass heading in degrees (0 = north, 90 = east). */
+  headingDeg: number;
+}
+
 /** Forecaster output (see SPEC.md §forecaster). */
 export interface Forecast {
   /** Probability of a connectivity drop within 15s, 0..1. */
