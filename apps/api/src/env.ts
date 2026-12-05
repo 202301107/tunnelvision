@@ -7,6 +7,11 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   HOST: z.string().default('0.0.0.0'),
   WEB_ORIGIN: z.string().default('http://localhost:5173'),
+  /** The /lab benchmark helpers (src/routes/lab.ts). On by default except in production. */
+  LAB_ENABLED: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => (v ? v === 'true' : process.env.NODE_ENV !== 'production')),
 });
 
 export const env = schema.parse(process.env);

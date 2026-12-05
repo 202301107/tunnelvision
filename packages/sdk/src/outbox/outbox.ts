@@ -47,6 +47,11 @@ export interface OutboxOptions {
   backoff?: { baseMs?: number; maxMs?: number };
   /** Forwarded to Dexie; tests pass fake-indexeddb here. */
   dexie?: { indexedDB?: IDBFactory; IDBKeyRange?: typeof IDBKeyRange };
+  /**
+   * Lab only: told about each database operation inside `flush`, which as a whole cannot be tracked
+   * (it waits on the emulated network). See TunnelvisionOptions.trackIo.
+   */
+  trackIo?: <T>(op: Promise<T>) => Promise<T>;
 }
 
 export interface Outbox {
@@ -91,11 +96,12 @@ export function createOutbox(opts: OutboxOptions): Outbox {
   const now = opts.now ?? Date.now;
   const base = opts.backoff?.baseMs ?? 1000;
   const max = opts.backoff?.maxMs ?? 30_000;
+  const io = opts.trackIo ?? (<T>(op: Promise<T>): Promise<T> => op);
   let inFlight: Promise<FlushResult> | undefined;
 
   async function runFlush(force: boolean): Promise<FlushResult> {
     const result: FlushResult = { sent: 0, failed: 0, rejected: 0, skipped: 0 };
-    const pending = (await db.entries.where('status').equals('pending').toArray()).sort(byPriority);
+    const pending = (await io(db.entries.where('status').equals('pending').toArray())).sort(byPriority);
 
     for (let i = 0; i < pending.length; i++) {
       const entry = pending[i];
@@ -113,18 +119,20 @@ export function createOutbox(opts: OutboxOptions): Outbox {
       }
 
       if (res?.ok) {
-        await db.entries.delete(entry.id);
+        await io(db.entries.delete(entry.id));
         result.sent++;
         continue;
       }
 
       if (res && !isRetryableStatus(res.status)) {
         // The server understood and said no. Keep it for inspection; do not hammer it.
-        await db.entries.update(entry.id, {
-          status: 'rejected',
-          attempts: entry.attempts + 1,
-          lastError: `HTTP ${res.status}`,
-        });
+        await io(
+          db.entries.update(entry.id, {
+            status: 'rejected',
+            attempts: entry.attempts + 1,
+            lastError: `HTTP ${res.status}`,
+          })
+        );
         result.rejected++;
         continue;
       }
@@ -132,18 +140,20 @@ export function createOutbox(opts: OutboxOptions): Outbox {
       // Network failure or retryable status: back off.
       const attempts = entry.attempts + 1;
       const retryAt = now() + backoffMs(attempts, base, max);
-      await db.entries.update(entry.id, {
-        attempts,
-        nextAttemptAt: retryAt,
-        lastError: error ?? `HTTP ${res?.status}`,
-      });
+      await io(
+        db.entries.update(entry.id, {
+          attempts,
+          nextAttemptAt: retryAt,
+          lastError: error ?? `HTTP ${res?.status}`,
+        })
+      );
       result.failed++;
 
       if (res === undefined) {
         // The link itself failed. Everything behind this entry would fail too: hold them to the
         // same retry time (without charging them an attempt) so priority order is preserved.
         for (const rest of pending.slice(i + 1)) {
-          await db.entries.update(rest.id, { nextAttemptAt: retryAt });
+          await io(db.entries.update(rest.id, { nextAttemptAt: retryAt }));
           result.skipped++;
         }
         break;

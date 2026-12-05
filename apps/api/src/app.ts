@@ -11,6 +11,7 @@ import { authRoutes } from './routes/auth.js';
 import { orderRoutes } from './routes/orders.js';
 import { syncRoutes } from './routes/sync.js';
 import { zoneRoutes } from './routes/zones.js';
+import { labRoutes } from './routes/lab.js';
 
 // Routes reachable without a JWT (method + registered route pattern).
 const PUBLIC_ROUTES: ReadonlyArray<readonly [string, string]> = [
@@ -68,6 +69,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(orderRoutes);
   await app.register(syncRoutes);
   await app.register(zoneRoutes);
+  if (env.LAB_ENABLED) await app.register(labRoutes);
 
   return app;
 }

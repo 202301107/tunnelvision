@@ -2,7 +2,7 @@ import L from 'leaflet';
 import type { Tunnelvision } from '@tunnelvision/sdk';
 import { OSM_TILE_URL, parentTile, tileUrl } from './geo';
 
-const TILE_HINT_BYTES = 18 * 1024;
+export const TILE_HINT_BYTES = 18 * 1024;
 
 /**
  * OSM tile layer that loads every tile through `tv.fetch`, so tiles can be prefetched before a

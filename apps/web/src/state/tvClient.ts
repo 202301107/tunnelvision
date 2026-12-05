@@ -6,13 +6,15 @@ import {
   type Clock,
   type Emulator,
   type PackedEvent,
+  type TrackIo,
   type Position as SdkPosition,
+  type TraceSample,
   type Tunnelvision,
 } from '@tunnelvision/sdk';
 import { formatBytes } from '../lib/format';
-import { buildDemoTrace, DEMO_ZONES } from '../lib/demoTrace';
+import { DEMO_ZONES } from '../lib/demoTrace';
 import { onFlushNudge, requestBackgroundSync } from '../lib/pwa';
-import { pushToast, useRider, type ClientMode } from './store';
+import { pushToast, type Client, type ClientMode, type RiderState, type Session } from './store';
 
 /** Empty = same origin (Vite proxies /api to the API in dev). Set VITE_API_BASE to call it directly. */
 export const API_BASE: string = import.meta.env.VITE_API_BASE ?? '';
@@ -20,21 +22,12 @@ export const API_BASE: string = import.meta.env.VITE_API_BASE ?? '';
 const ANALYTICS_MS = 15_000;
 const STATS_MS = 1000;
 
-interface Client {
-  tv: Tunnelvision;
-  clock?: Clock;
-  emulator?: Emulator;
-  dispose(): void;
-}
-
-let client: Client | undefined;
-
-export const getTv = (): Tunnelvision | undefined => client?.tv;
-export const getClock = (): Clock | undefined => client?.clock;
+export const getTv = (ses: Session): Tunnelvision | undefined => ses.client?.tv;
+export const getClock = (ses: Session): Clock | undefined => ses.client?.clock;
 
 /** Words for the toast: "next order + map", from the groups the app registered. */
-function packedText(ids: readonly string[], bytes: number, zone: string | null): string {
-  const { groups } = useRider.getState();
+function packedText(ses: Session, ids: readonly string[], bytes: number, zone: string | null): string {
+  const { groups } = ses.store.getState();
   const shorts: string[] = [];
   for (const g of groups) {
     if (g.ids.some((id) => ids.includes(id)) && !shorts.includes(g.short)) shorts.push(g.short);
@@ -43,38 +36,81 @@ function packedText(ids: readonly string[], bytes: number, zone: string | null):
   return `Packed ${what}${zone ? ` for ${zone}` : ''} (${formatBytes(bytes)})`;
 }
 
-/** Create the Tunnelvision client for a mode. Live = real network + real GPS. Trace = emulator + demo trace. */
-export function startClient(mode: ClientMode, speed: number): Client {
-  client?.dispose();
+/** What differs between the real app, the dev trace replay and the Lab. */
+export interface ClientConfig {
+  /** Which SDK mode runs. The real app is always `predictive`. */
+  sdkMode: 'predictive' | 'reactive';
+  /** Replay a trace (its clock drives the SDK) instead of using the real network. */
+  emulator?: Emulator;
+  /** Read the device GPS (real app, live mode). */
+  gps: boolean;
+  /** Send the periodic anonymous zone report. */
+  analytics: boolean;
+  /** Poll SDK stats once a second and nudge Background Sync (real app). The Lab reads stats itself. */
+  poll: boolean;
+  /** Suffix for cache/database names, so several clients can coexist. */
+  namespace?: string;
+  trackIo?: TrackIo;
+  /** Seconds a failed request keeps the app serving from cache before it tries the network again. SDK default 10. */
+  offlineCooldownSec?: number;
+}
 
-  const cleanups: Array<() => void> = [];
-  let lastGps: SdkPosition | undefined;
+/** Create the Tunnelvision client for the real app: live network + GPS, or the dev trace replay. */
+export function startClient(ses: Session, mode: ClientMode, speed: number, traceSamples: TraceSample[] = []): Client {
   let clock: Clock | undefined;
   let emulator: Emulator | undefined;
-  let trace: ReturnType<typeof buildDemoTrace> = [];
-
   if (mode === 'trace') {
-    trace = buildDemoTrace();
     clock = createClock({ speed });
-    emulator = createEmulator(trace, { seed: 1, clock });
+    emulator = createEmulator(traceSamples, { seed: 1, clock });
   }
+  const client = buildClient(ses, { sdkMode: 'predictive', emulator, gps: mode === 'live', analytics: true, poll: true });
+  if (clock) {
+    const off = clock.onTick((t) => ses.store.setState({ traceT: t }));
+    const dispose = client.dispose;
+    client.dispose = () => {
+      off();
+      clock?.pause(); // this clock belongs to the app (a Lab clock is shared and belongs to the Lab)
+      dispose();
+    };
+    ses.store.setState({ traceLength: traceSamples.length > 0 ? traceSamples[traceSamples.length - 1].t + 1 : 0, tracePlaying: true });
+    clock.start();
+  }
+  return client;
+}
+
+/** Create one side of the Lab: the same app on an emulated network, nothing else running. */
+export function startLabClient(ses: Session, cfg: Pick<ClientConfig, 'sdkMode' | 'emulator' | 'namespace' | 'trackIo' | 'offlineCooldownSec'>): Client {
+  return buildClient(ses, { ...cfg, gps: false, analytics: false, poll: false });
+}
+
+function buildClient(ses: Session, cfg: ClientConfig): Client {
+  ses.client?.dispose();
+
+  const store = ses.store;
+  const cleanups: Array<() => void> = [];
+  let lastGps: SdkPosition | undefined;
+  const emulator = cfg.emulator;
+  const clock = emulator?.clock;
 
   const tv = createTunnelvision({
     apiBase: API_BASE,
-    mode: 'predictive',
+    mode: cfg.sdkMode,
     emulator,
     zones: DEMO_ZONES,
-    getPosition: mode === 'live' ? () => lastGps : undefined,
+    namespace: cfg.namespace,
+    trackIo: cfg.trackIo,
+    offlineCooldownSec: cfg.offlineCooldownSec,
+    getPosition: cfg.gps ? () => lastGps : undefined,
     defaultHeaders: (): Record<string, string> => {
-      const token = useRider.getState().token;
+      const token = store.getState().token;
       return token ? { Authorization: `Bearer ${token}` } : {};
     },
   });
 
-  // ---- GPS (live) / trace position
-  if (mode === 'live') {
+  // ---- GPS (live)
+  if (cfg.gps) {
     if (!('geolocation' in navigator)) {
-      useRider.setState({ gpsError: 'No GPS on this device: forecasting from the network alone.' });
+      store.setState({ gpsError: 'No GPS on this device: forecasting from the network alone.' });
     } else {
       const id = navigator.geolocation.watchPosition(
         (p) => {
@@ -84,9 +120,9 @@ export function startClient(mode: ClientMode, speed: number): Client {
             speedMps: p.coords.speed ?? 0,
             headingDeg: p.coords.heading ?? 0,
           };
-          useRider.setState({ position: lastGps, gpsError: undefined });
+          store.setState({ position: lastGps, gpsError: undefined });
         },
-        (e) => useRider.setState({ gpsError: `GPS unavailable (${e.message}): forecasting from the network alone.` }),
+        (e) => store.setState({ gpsError: `GPS unavailable (${e.message}): forecasting from the network alone.` }),
         { enableHighAccuracy: true, maximumAge: 1000 }
       );
       cleanups.push(() => navigator.geolocation.clearWatch(id));
@@ -99,7 +135,7 @@ export function startClient(mode: ClientMode, speed: number): Client {
 
   cleanups.push(
     tv.on('forecast', (forecast) => {
-      const patch: Partial<ReturnType<typeof useRider.getState>> = {
+      const patch: Partial<RiderState> = {
         forecast,
         tvState: tv.getState(),
         prefetched: tv.prefetchedIds(),
@@ -111,55 +147,52 @@ export function startClient(mode: ClientMode, speed: number): Client {
         patch.traceLabel = s.label;
         patch.simDownKbps = s.downKbps;
       }
-      useRider.setState(patch);
+      store.setState(patch);
     }),
-    tv.on('plan', (plan) => useRider.setState({ plan })),
+    tv.on('plan', (plan) => store.setState({ plan })),
     tv.on('packed', (p: PackedEvent) => {
       // One toast per episode that grows as more is packed, instead of a toast per round.
       packedBytes += p.bytes;
       p.ids.forEach((id) => packedIds.add(id));
-      pushToast(packedText([...packedIds], packedBytes, p.zoneLabel), 'safe', 'packed');
-      useRider.setState({ prefetched: tv.prefetchedIds() });
+      pushToast(ses, packedText(ses, [...packedIds], packedBytes, p.zoneLabel), 'safe', 'packed');
+      store.setState({ prefetched: tv.prefetchedIds() });
     }),
     tv.on('state', ({ from, to, forecast }) => {
-      useRider.setState({ tvState: to });
+      store.setState({ tvState: to });
       if (to === 'PREPARE') {
         packedBytes = 0;
         packedIds.clear();
         const where = forecast.zoneLabel ? ` near ${forecast.zoneLabel}` : '';
-        pushToast(`Signal drop expected${where}. Packing what you will need.`, 'warn', 'state');
+        pushToast(ses, `Signal drop expected${where}. Packing what you will need.`, 'warn', 'state');
       } else if (to === 'DARK') {
-        pushToast('You are offline. Working from what was packed; your actions are being saved.', 'warn', 'state');
+        pushToast(ses, 'You are offline. Working from what was packed; your actions are being saved.', 'warn', 'state');
       } else if (to === 'RECOVER') {
-        pushToast('Back online. Syncing your saved actions.', 'safe', 'state');
+        pushToast(ses, 'Back online. Syncing your saved actions.', 'safe', 'state');
       } else if (to === 'NORMAL' && from === 'RECOVER') {
-        pushToast('All synced.', 'safe', 'state');
+        pushToast(ses, 'All synced.', 'safe', 'state');
       }
     })
   );
 
-  // ---- polled bits: outbox size, trace clock
-  let hadPending = false;
-  const statsTimer = setInterval(() => {
-    void tv.stats().then((stats) => {
-      useRider.setState({ stats, pending: stats.writesPending });
-      // Work just landed in the outbox: ask the browser to wake us when the link is back.
-      if (stats.writesPending > 0 && !hadPending) requestBackgroundSync();
-      hadPending = stats.writesPending > 0;
-    });
-  }, STATS_MS);
-  cleanups.push(() => clearInterval(statsTimer));
-  cleanups.push(onFlushNudge(() => void tv.flush().catch(() => undefined)));
-
-  if (clock) {
-    cleanups.push(clock.onTick((t) => useRider.setState({ traceT: t })));
-    useRider.setState({ traceLength: trace.length, tracePlaying: true });
-    clock.start();
+  // ---- polled bits: outbox size (real app only; the Lab reads stats itself)
+  if (cfg.poll) {
+    let hadPending = false;
+    const statsTimer = setInterval(() => {
+      void tv.stats().then((stats) => {
+        store.setState({ stats, pending: stats.writesPending });
+        // Work just landed in the outbox: ask the browser to wake us when the link is back.
+        if (stats.writesPending > 0 && !hadPending) requestBackgroundSync();
+        hadPending = stats.writesPending > 0;
+      });
+    }, STATS_MS);
+    cleanups.push(() => clearInterval(statsTimer));
+    cleanups.push(onFlushNudge(() => void tv.flush().catch(() => undefined)));
   }
 
   // ---- background analytics: the one 'whenever' upload. Skipped while a drop is near.
+  if (cfg.analytics) {
   const analyticsTimer = setInterval(() => {
-    const { forecast, position } = useRider.getState();
+    const { forecast, position } = store.getState();
     if (!forecast || !position || tv.getAdaptation().deferWhenever) return;
     const key = crypto.randomUUID();
     void tv
@@ -171,37 +204,38 @@ export function startClient(mode: ClientMode, speed: number): Client {
       .catch(() => undefined);
   }, ANALYTICS_MS);
   cleanups.push(() => clearInterval(analyticsTimer));
+  }
 
-  client = {
+  const client: Client = {
     tv,
     clock,
     emulator,
     dispose() {
       cleanups.forEach((fn) => fn());
       tv.destroy();
-      clock?.pause();
-      if (client?.tv === tv) client = undefined;
+      if (ses.client?.tv === tv) ses.client = undefined;
     },
   };
+  ses.client = client;
   return client;
 }
 
 // ---------------------------------------------------------------------------- dev trace controls
 
 export const traceControls = {
-  play(): void {
-    getClock()?.start();
-    useRider.setState({ tracePlaying: true });
+  play(ses: Session): void {
+    getClock(ses)?.start();
+    ses.store.setState({ tracePlaying: true });
   },
-  pause(): void {
-    getClock()?.pause();
-    useRider.setState({ tracePlaying: false });
+  pause(ses: Session): void {
+    getClock(ses)?.pause();
+    ses.store.setState({ tracePlaying: false });
   },
-  seek(sec: number): void {
-    getClock()?.seek(sec);
+  seek(ses: Session, sec: number): void {
+    getClock(ses)?.seek(sec);
   },
-  setSpeed(multiplier: number): void {
-    getClock()?.setSpeed(multiplier);
-    useRider.setState({ traceSpeed: multiplier });
+  setSpeed(ses: Session, multiplier: number): void {
+    getClock(ses)?.setSpeed(multiplier);
+    ses.store.setState({ traceSpeed: multiplier });
   },
 };

@@ -3,6 +3,7 @@ import { createEmitter } from './emitter.js';
 import { createForecaster } from './forecaster/index.js';
 import { createMonitor } from './monitor/index.js';
 import { fetchBuffered, toResponse, type RetryOptions, type ShapedFetch } from './net.js';
+import { trackMethods } from './io.js';
 import { createOutbox, type OutboxEntry } from './outbox/index.js';
 import { createPolicy, downscaleImage, gzip, prefetchItems, type Link } from './policy/index.js';
 import type { TvEvents, Tunnelvision, TunnelvisionOptions, TvStats, UploadBody, UploadResult } from './tv-types.js';
@@ -28,8 +29,8 @@ const NETWORK_DOWN = (): TypeError => new TypeError('NetworkError: offline and n
  * A normal, well-built offline-capable PWA, deliberately NOT a strawman:
  *  - on-demand fetch with a per-attempt timeout and retries with backoff;
  *  - a cache of whatever has already been loaded, used when the network fails;
- *  - a circuit breaker: after a request exhausts its retries it serves from cache for a while
- *    instead of making every call wait out the full retry ladder again;
+ *  - a circuit breaker: after a request exhausts its retries it serves from cache for a while, and
+ *    gives a cache miss one attempt instead of making every call wait out the retry ladder again;
  *  - the same durable outbox (idempotent writes, priority flush, backoff).
  * It has NO probes, NO forecast, NO budget, NO prefetch. Any difference in the Lab is therefore
  * attributable to prediction, not to having an outbox or a cache.
@@ -45,8 +46,9 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
   const ns = opts.namespace ? `:${opts.namespace}` : '';
   const net = { fetch: shaped, clock };
 
-  const prefetchStore = createCacheStore(`${PREFETCH_CACHE}${ns}`, opts.caches);
-  const loadedStore = createCacheStore(`${LOADED_CACHE}-${opts.mode}${ns}`, opts.caches);
+  const io = opts.trackIo ?? (<T>(p: Promise<T>): Promise<T> => p);
+  const prefetchStore = trackMethods(createCacheStore(`${PREFETCH_CACHE}${ns}`, opts.caches), opts.trackIo);
+  const loadedStore = trackMethods(createCacheStore(`${LOADED_CACHE}-${opts.mode}${ns}`, opts.caches), opts.trackIo);
   const events = createEmitter<TvEvents>();
   const lifecycle = new AbortController();
 
@@ -91,9 +93,10 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
     opts.defaultHeaders && apiOrigin && abs.startsWith(`${apiOrigin}/`) ? opts.defaultHeaders() : {};
 
   // ------------------------------------------------------------------ outbox
-  const outbox = createOutbox({
+  const outbox = trackMethods(createOutbox({
     name: opts.outbox?.name ?? `tunnelvision-outbox-${opts.mode}${ns}`,
     dexie: opts.outbox?.dexie,
+    trackIo: opts.trackIo,
     now: () => clock.now() * 1000,
     send: async (entry: OutboxEntry) => {
       const f = await fetchBuffered(net, entry.url, {
@@ -106,7 +109,7 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
       if (f.status >= 200 && f.status < 300) c.writesDelivered++; // 4xx is counted as rejected by the outbox
       return toResponse(f);
     },
-  });
+  }), opts.trackIo, ['flush']);
 
   // ------------------------------------------------------------------ predictive machinery
   const forecaster = createForecaster({ zones });
@@ -234,14 +237,22 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
       }
     }
 
-    // Recently failed every retry: do not make this caller wait out the ladder again.
-    if (circuitOpen()) {
+    // Recently failed every retry: do not make this caller wait out the ladder again. A cached copy
+    // is served at once; without one the network still gets a single attempt (it may be back), but
+    // no retries and no backoff.
+    const failedRecently = circuitOpen();
+    if (failedRecently) {
       const cached = await serveFromCache(abs);
       if (cached) return cached;
     }
 
     try {
-      const f = await fetchBuffered(net, abs, { signal: o.signal, bytesHint: o.bytesHint, headers: { ...apiHeaders(abs), ...o.headers } }, retry);
+      const f = await fetchBuffered(
+        net,
+        abs,
+        { signal: o.signal, bytesHint: o.bytesHint, headers: { ...apiHeaders(abs), ...o.headers } },
+        failedRecently ? { ...retry, retries: 0 } : retry
+      );
       noteSuccess();
       c.bytesNetwork += f.body.byteLength;
       if (f.status >= 200 && f.status < 300) await loadedStore.put(abs, toResponse(f));
@@ -265,7 +276,7 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
       const type = contentType ?? (typeof body === 'string' ? 'text/plain' : 'application/json');
       headers['Content-Type'] = type;
       if (adapt?.compressJson && type.includes('json')) {
-        const packed = await gzip(text);
+        const packed = await io(gzip(text));
         if (packed) {
           headers['Content-Encoding'] = 'gzip';
           return { data: packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength) as ArrayBuffer, headers };
@@ -275,9 +286,9 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
     }
 
     if (body instanceof Blob) {
-      const blob = adapt?.imageQuality ? await downscaleImage(body, adapt.imageQuality) : body;
+      const blob = adapt?.imageQuality ? await io(downscaleImage(body, adapt.imageQuality)) : body;
       headers['Content-Type'] = contentType ?? (blob.type || 'application/octet-stream');
-      return { data: await blob.arrayBuffer(), headers };
+      return { data: await io(blob.arrayBuffer()), headers };
     }
 
     headers['Content-Type'] = contentType ?? 'application/octet-stream';

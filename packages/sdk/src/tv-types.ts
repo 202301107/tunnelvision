@@ -1,4 +1,5 @@
 import type { CachesLike } from './cache/index.js';
+import type { TrackIo } from './io.js';
 import type { Emulator } from './emulator/index.js';
 import type { StateChange } from './policy/index.js';
 import type { RetryOptions } from './net.js';
@@ -49,6 +50,11 @@ export interface TunnelvisionOptions {
    * per request so a refreshed token is picked up. Typically `{ Authorization: 'Bearer ...' }`.
    */
   defaultHeaders?: () => Record<string, string>;
+  /**
+   * Lab only: called with every real async operation the SDK starts on storage, compression or
+   * images. Lets a virtual clock hold still until they finish. Network I/O is the emulator's job.
+   */
+  trackIo?: TrackIo;
   /** Start probing and background loops immediately. Default true. */
   autoStart?: boolean;
 }

@@ -17,6 +17,7 @@ export * from './outbox/index.js';
 export * from './cache/index.js';
 export * from './policy/index.js';
 export { createTunnelvision } from './tv.js';
+export type { TrackIo } from './io.js';
 export type * from './tv-types.js';
 
 /** Placeholder greeting so the minimal build has something runnable. */

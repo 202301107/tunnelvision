@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import { markDelivered, nextOrder, submitProof } from '../state/actions';
 import { formatBytes } from '../lib/format';
-import { useRider } from '../state/store';
+import { useRider, useSession } from '../state/store';
 import { OrderMap } from './OrderMap';
 import { OtpSheet } from './OtpSheet';
 
 const BTN = 'min-h-touch w-full rounded-2xl px-4 text-base font-bold disabled:opacity-40';
 
 export function OrderCard() {
+  const ses = useSession();
   const ready = useRider((s) => s.ready);
   const error = useRider((s) => s.error);
   const order = useRider((s) => s.current);
@@ -59,7 +60,7 @@ export function OrderCard() {
           onChange={(e) => {
             const f = e.target.files?.[0];
             e.target.value = '';
-            if (f) void submitProof(order, f);
+            if (f) void submitProof(ses, order, f);
           }}
         />
         <button type="button" className={`${BTN} border-2 border-paper/40`} disabled={delivered || busy === 'proof'} onClick={() => file.current?.click()}>
@@ -75,13 +76,13 @@ export function OrderCard() {
           </div>
         )}
 
-        <button type="button" className={`${BTN} bg-teal text-ink`} disabled={!canDeliver} onClick={() => void markDelivered(order)}>
+        <button type="button" className={`${BTN} bg-teal text-ink`} disabled={!canDeliver} onClick={() => void markDelivered(ses, order)}>
           {delivered ? (progress?.delivered === 'sent' ? '✓ Delivered' : '⏳ Delivered, will sync when online') : 'Mark delivered'}
         </button>
         {!delivered && !canDeliver && <p className="text-sm text-paper/70">Verify the code and add a photo to finish.</p>}
 
         {delivered && (
-          <button type="button" className={`${BTN} bg-amber text-ink`} disabled={busy === 'next'} onClick={() => void nextOrder()}>
+          <button type="button" className={`${BTN} bg-amber text-ink`} disabled={busy === 'next'} onClick={() => void nextOrder(ses)}>
             {busy === 'next' ? 'Loading…' : 'Next order'}
           </button>
         )}

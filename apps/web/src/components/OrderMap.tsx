@@ -3,7 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { distanceM } from '../lib/geo';
 import { TvTileLayer } from '../lib/tiles';
-import { useRider, type Order } from '../state/store';
+import { useRider, useSession, type Order } from '../state/store';
 import { getTv } from '../state/tvClient';
 
 const dot = (cls: string) =>
@@ -13,6 +13,7 @@ const RIDER_ICON = dot('h-[18px] w-[18px] rounded-full border-[3px] border-paper
 
 /** Static map (zoom 16) on the destination. Tiles come through tv.fetch, so they can be packed. */
 export function OrderMap({ order }: { order: Order }) {
+  const ses = useSession();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map>();
   const layer = useRef<TvTileLayer>();
@@ -34,18 +35,20 @@ export function OrderMap({ order }: { order: Order }) {
       keyboard: false,
       attributionControl: true,
     });
-    const l = new TvTileLayer(getTv);
-    l.addTo(m);
+    if (!ses.scriptedMap) {
+      const l = new TvTileLayer(() => getTv(ses));
+      l.addTo(m);
+      layer.current = l;
+    }
     L.marker([order.lat, order.lng], { icon: DEST_ICON, keyboard: false }).addTo(m);
     map.current = m;
-    layer.current = l;
     return () => {
       m.remove();
       map.current = undefined;
       layer.current = undefined;
       rider.current = undefined;
     };
-  }, [order.id, order.lat, order.lng]);
+  }, [ses, order.id, order.lat, order.lng]);
 
   // Tiles pick coarse vs fine when created, so redraw when the policy state changes.
   useEffect(() => {

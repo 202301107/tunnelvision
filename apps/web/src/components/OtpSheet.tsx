@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { submitOtp } from '../state/actions';
-import { useRider, type Order } from '../state/store';
+import { useRider, useSession, type Order } from '../state/store';
 
 export function OtpSheet({ order, onClose }: { order: Order; onClose: () => void }) {
   const [otp, setOtp] = useState('');
   const [msg, setMsg] = useState<string>();
+  const ses = useSession();
   const busy = useRider((s) => s.busy === 'otp');
   const input = useRef<HTMLInputElement>(null);
 
@@ -19,7 +20,7 @@ export function OtpSheet({ order, onClose }: { order: Order; onClose: () => void
     e.preventDefault();
     if (otp.length !== 4 || busy) return;
     setMsg(undefined);
-    const r = await submitOtp(order, otp);
+    const r = await submitOtp(ses, order, otp);
     if (r === 'verified' || r === 'queued') onClose();
     else setMsg(r === 'wrong' ? 'That code is not right. Check it with the customer.' : 'Could not check the code. Try again.');
   }

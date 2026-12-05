@@ -1,6 +1,6 @@
 import type { Deadline } from '@tunnelvision/sdk';
 import { API_BASE, getTv } from './tvClient';
-import { useRider } from './store';
+import type { Session } from './store';
 
 const TOKEN_KEY = 'tv.token';
 
@@ -11,11 +11,11 @@ export const DEMO_LOGIN = { username: 'rider1', password: 'demo123' };
  * happen before the SDK has a token to attach, and a login that is "queued for later" is
  * meaningless. A stored token is reused, so a reload while offline still works.
  */
-export async function ensureLogin(force = false): Promise<void> {
-  if (!force) {
+export async function ensureLogin(ses: Session, force = false): Promise<void> {
+  if (!force && ses.persist) {
     const stored = localStorage.getItem(TOKEN_KEY);
     if (stored) {
-      useRider.setState({ token: stored });
+      ses.store.setState({ token: stored });
       return;
     }
   }
@@ -26,20 +26,20 @@ export async function ensureLogin(force = false): Promise<void> {
   });
   if (!res.ok) throw new Error(`Sign-in failed (HTTP ${res.status})`);
   const body = (await res.json()) as { token: string; rider: { name: string } };
-  localStorage.setItem(TOKEN_KEY, body.token);
-  useRider.setState({ token: body.token, riderName: body.rider.name });
+  if (ses.persist) localStorage.setItem(TOKEN_KEY, body.token);
+  ses.store.setState({ token: body.token, riderName: body.rider.name });
 }
 
-/** GET JSON through the SDK. Re-signs in once if the token was rejected. */
-export async function getJson<T>(url: string, opts: { deadline: Deadline; value: number }): Promise<T> {
-  const tv = getTv();
+/** GET JSON through the SDK. Re-signs in once if the token was rejected (real app only). */
+export async function getJson<T>(ses: Session, url: string, opts: { deadline: Deadline; value: number }): Promise<T> {
+  const tv = getTv(ses);
   if (!tv) throw new Error('Not ready');
   let res = await tv.fetch(url, opts);
-  if (res.status === 401) {
+  if (res.status === 401 && ses.persist) {
     localStorage.removeItem(TOKEN_KEY);
-    await ensureLogin(true);
+    await ensureLogin(ses, true);
     res = await tv.fetch(url, opts);
   }
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  return (await res.json()) as T;
+  return (await ses.track(res.json())) as T;
 }
