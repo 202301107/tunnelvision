@@ -83,10 +83,18 @@ export interface BudgetItem {
   neededBySec?: number;
 }
 
+/** A BudgetItem the app registered with `tv.declare()`: it knows what to fetch. */
+export interface DeclaredItem extends BudgetItem {
+  /** Absolute, or relative to `apiBase`. */
+  url: string;
+}
+
 /** Scheduler output. */
-export interface Plan {
-  chosen: BudgetItem[];
-  deferred: BudgetItem[];
+export interface Plan<T extends BudgetItem = BudgetItem> {
+  /** Items to move before dark, in the order they should be sent (earliest deadline first). */
+  chosen: T[];
+  /** Everything that did not make the cut, in input order. */
+  deferred: T[];
   budgetBytes: number;
   usedBytes: number;
   expectedFinishSec: number;

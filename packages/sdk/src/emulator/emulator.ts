@@ -29,6 +29,12 @@ export interface Emulator {
 }
 
 const MAX_CHUNKS = 10;
+/**
+ * Streaming is split into chunks only so a long download can feel conditions change part-way.
+ * Chunks shorter than this are pointless and harmful: timers have ~1-15 ms granularity, so many
+ * tiny sleeps over-run and make fast links look slow (a 33 ms probe measured at 1/10th speed).
+ */
+const MIN_CHUNK_MS = 250;
 const NULL_BODY_STATUS = new Set([101, 204, 205, 304]);
 
 const networkError = (): TypeError => new TypeError('NetworkError');
@@ -75,7 +81,9 @@ export function createEmulator(trace: readonly TraceSample[], opts: EmulatorOpti
 
     const data = new Uint8Array(await res.arrayBuffer());
     const bytes = declaredLength(res) ?? bytesHint ?? data.byteLength;
-    const chunks = Math.max(1, Math.min(MAX_CHUNKS, data.byteLength));
+    const startKbps = currentSample().downKbps;
+    const streamMs = startKbps > 0 ? (bytes * 8) / startKbps : 0;
+    const chunks = Math.max(1, Math.min(MAX_CHUNKS, data.byteLength, Math.round(streamMs / MIN_CHUNK_MS)));
     const chunkSize = Math.ceil(data.byteLength / chunks);
     const accountedPerChunk = bytes / chunks;
     let index = 0;

@@ -1,3 +1,4 @@
+import { createWallClock } from '../time.js';
 import type { MonitorSample, TimeSource } from '../types.js';
 
 export interface MonitorOptions {
@@ -44,30 +45,6 @@ interface NavigatorConnection {
   downlink?: number;
   rtt?: number;
   saveData?: boolean;
-}
-
-function createWallClock(): TimeSource {
-  const origin = Date.now();
-  return {
-    now: () => (Date.now() - origin) / 1000,
-    sleep(ms, signal) {
-      return new Promise<void>((resolve, reject) => {
-        if (signal?.aborted) {
-          reject(signal.reason);
-          return;
-        }
-        const onAbort = (): void => {
-          clearTimeout(id);
-          reject(signal?.reason);
-        };
-        const id = setTimeout(() => {
-          signal?.removeEventListener('abort', onAbort);
-          resolve();
-        }, ms);
-        signal?.addEventListener('abort', onAbort, { once: true });
-      });
-    },
-  };
 }
 
 /**
