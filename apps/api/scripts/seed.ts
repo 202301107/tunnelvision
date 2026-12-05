@@ -3,6 +3,8 @@ import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool } from '../src/db.js';
+import { env } from '../src/env.js';
+import { deriveOtp } from '../src/labOtps.js';
 import { hashSecret } from '../src/crypto.js';
 import { encodeGeohash } from '../src/geohash.js';
 
@@ -97,8 +99,11 @@ ${rows}
   writeFileSync(CREDENTIALS_FILE, text, 'utf8');
 }
 
-function fourDigitOtp(): string {
-  return String(randomInt(1000, 10000));
+/** Hosted deploys set SEED_DERIVED_OTPS=true so the serving machine can re-derive the OTPs (see labOtps.ts). */
+const DERIVED = process.env.SEED_DERIVED_OTPS === 'true';
+
+function otpFor(orderId: string): string {
+  return DERIVED ? deriveOtp(env.JWT_SECRET, orderId) : String(randomInt(1000, 10000));
 }
 
 async function main(): Promise<void> {
@@ -121,7 +126,7 @@ async function main(): Promise<void> {
 
     const otps: Array<{ id: string; customer: string; otp: string }> = [];
     for (const o of ORDERS) {
-      const otp = fourDigitOtp();
+      const otp = otpFor(o.id);
       otps.push({ id: o.id, customer: o.customer_name, otp });
       await client.query(
         `INSERT INTO orders (id, rider_id, status, customer_name, address, lat, lng, otp_hash, items)
@@ -142,7 +147,11 @@ async function main(): Promise<void> {
     }
 
     await client.query('COMMIT');
-    writeCredentialsFile(otps);
+    try {
+      writeCredentialsFile(otps);
+    } catch (err) {
+      console.warn(`(could not write ${CREDENTIALS_FILE}: ${(err as Error).message})`); // read-only hosted build disk
+    }
 
     console.log('\n=== Tunnelvision seed complete ===');
     console.log('Rider login:  username "rider1"  password "demo123"\n');

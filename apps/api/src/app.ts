@@ -24,7 +24,14 @@ const PUBLIC_ROUTES: ReadonlyArray<readonly [string, string]> = [
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: true, bodyLimit: 8 * 1024 * 1024 });
 
-  await app.register(cors, { origin: env.WEB_ORIGIN, credentials: true });
+  // The web app lives on another origin (Vercel), so every call is cross-origin. content-length is
+  // exposed because the SDK's emulator reads it to size responses.
+  await app.register(cors, {
+    origin: env.CORS_ORIGINS,
+    credentials: true,
+    exposedHeaders: ['content-length'],
+    maxAge: 86400,
+  });
   await app.register(jwt, { secret: env.JWT_SECRET });
   await app.register(multipart, { limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
 

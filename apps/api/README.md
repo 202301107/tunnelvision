@@ -9,7 +9,7 @@ Fastify + Postgres backend for Tunnelvision. See [`../../SPEC.md`](../../SPEC.md
 npm install
 
 # configure apps/api/.env (copy from .env.example)
-#   DATABASE_URL, JWT_SECRET, PORT, HOST, WEB_ORIGIN
+#   DATABASE_URL, JWT_SECRET, PORT, HOST, CORS_ORIGIN
 
 npm run migrate -w apps/api   # create tables
 npm run seed    -w apps/api   # demo rider + 6 orders + 3 zone cells (prints OTPs)

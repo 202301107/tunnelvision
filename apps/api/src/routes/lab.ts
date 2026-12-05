@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { pool } from '../db.js';
 import { hashSecret, verifySecret } from '../crypto.js';
 import { readSeededOtps } from '../labOtps.js';
+import { env } from '../env.js';
 
 /** The Lab's two clients. Each gets its own rider and its own copies of the scenario's orders. */
 const SIDES = ['reactive', 'predictive'] as const;
@@ -27,7 +28,7 @@ const verifySchema = z.object({ side: z.enum(SIDES) });
  */
 export async function labRoutes(app: FastifyInstance): Promise<void> {
   app.post('/api/lab/reset', async (_req, reply) => {
-    const otps = readSeededOtps();
+    const otps = readSeededOtps(undefined, env.JWT_SECRET);
     const source = await pool.query<{
       id: string;
       customer_name: string;
@@ -45,7 +46,7 @@ export async function labRoutes(app: FastifyInstance): Promise<void> {
       const otp = otps.get(row.id);
       if (!otp || !verifySecret(otp, row.otp_hash)) {
         return reply.code(409).send({
-          error: `the OTP for ${row.id} in DEMO_CREDENTIALS.local.md does not match the database: re-run "npm run seed -w apps/api"`,
+          error: `the OTP for ${row.id} (DEMO_CREDENTIALS.local.md, or derived from JWT_SECRET on a hosted deploy) does not match the database: re-run "npm run seed -w apps/api" with the same JWT_SECRET`,
         });
       }
     }

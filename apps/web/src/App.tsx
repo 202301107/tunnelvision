@@ -1,4 +1,5 @@
-import { NavLink, Route, Routes } from 'react-router-dom';
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { WakeGate } from './components/WakeGate.js';
 import { RiderPage } from './routes/RiderPage.js';
 import { LabPage } from './routes/LabPage.js';
 import { RecordPage } from './routes/RecordPage.js';
@@ -12,6 +13,7 @@ const tabs = [
 ];
 
 export function App() {
+  const { pathname } = useLocation();
   return (
     <div className="flex min-h-full flex-col bg-ink font-sans text-paper">
       <header className="flex items-center gap-4 border-b border-ink-600 px-4 py-2">
@@ -32,12 +34,14 @@ export function App() {
         </nav>
       </header>
       <main className="flex-1 p-4">
-        <Routes>
-          <Route path="/" element={<RiderPage />} />
-          <Route path="/lab" element={<LabPage />} />
-          <Route path="/record" element={<RecordPage />} />
-          <Route path="/about" element={<AboutPage />} />
-        </Routes>
+        <WakeGate skip={pathname === '/about'}>
+          <Routes>
+            <Route path="/" element={<RiderPage />} />
+            <Route path="/lab" element={<LabPage />} />
+            <Route path="/record" element={<RecordPage />} />
+            <Route path="/about" element={<AboutPage />} />
+          </Routes>
+        </WakeGate>
       </main>
     </div>
   );

@@ -1,0 +1,48 @@
+# Render Blueprint: the API as a Node web service (free plan).
+# Dashboard: New + > Blueprint > pick this repo. Render reads this file and asks for the
+# three values marked "sync: false" below.
+services:
+  - type: web
+    name: tunnelvision-api
+    runtime: node
+    plan: free
+    # Closest free region to Bengaluru. Keep it near your Neon database region if you can.
+    region: singapore
+    # Repo root, because the npm workspaces share one package-lock.json.
+    #
+    # Everything that must happen "on deploy" runs in the BUILD step, once per deploy:
+    #   1. install (with devDependencies: tsc and tsx are devDependencies)
+    #   2. compile the API
+    #   3. apply database migrations (idempotent, tracked in schema_migrations)
+    #   4. seed demo data (re-creates rider1, 6 orders and 3 dead-zone cells)
+    # Render's "pre-deploy command" would be the natural home for 3 and 4, but it is not available
+    # on free instances. A failing migrate/seed fails the build, so a broken deploy never goes live.
+    # Running them at start-up instead would re-seed (and wipe order progress) every time the
+    # sleeping service wakes up.
+    buildCommand: npm ci --include=dev && npm run build -w apps/api && npm run migrate -w apps/api && npm run seed -w apps/api
+    startCommand: npm run start -w apps/api
+    # Cheap probe (no database). The web app's loading screen calls /api/health?db=1 instead.
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      # Neon connection string, with ?sslmode=require. Paste it in the dashboard.
+      - key: DATABASE_URL
+        sync: false
+      # Generated once by Render and kept across deploys. Signs login tokens and, with
+      # SEED_DERIVED_OTPS, derives the demo OTPs (see apps/api/src/labOtps.ts).
+      - key: JWT_SECRET
+        generateValue: true
+      # The exact Vercel origin: https://<name>.vercel.app  (no trailing slash, no path).
+      - key: CORS_ORIGIN
+        sync: false
+      # Turns on POST /api/lab/reset and GET /api/lab/events for the /lab benchmark.
+      - key: LAB_ENABLED
+        value: "true"
+      # The seeding machine is not the serving machine, so the plain-OTP file does not travel.
+      # With this on, OTPs are derived from JWT_SECRET and the server can re-derive them.
+      - key: SEED_DERIVED_OTPS
+        value: "true"
