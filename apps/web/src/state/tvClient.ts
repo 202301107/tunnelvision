@@ -11,6 +11,7 @@ import {
 } from '@tunnelvision/sdk';
 import { formatBytes } from '../lib/format';
 import { buildDemoTrace, DEMO_ZONES } from '../lib/demoTrace';
+import { onFlushNudge, requestBackgroundSync } from '../lib/pwa';
 import { pushToast, useRider, type ClientMode } from './store';
 
 /** Empty = same origin (Vite proxies /api to the API in dev). Set VITE_API_BASE to call it directly. */
@@ -138,10 +139,17 @@ export function startClient(mode: ClientMode, speed: number): Client {
   );
 
   // ---- polled bits: outbox size, trace clock
+  let hadPending = false;
   const statsTimer = setInterval(() => {
-    void tv.stats().then((stats) => useRider.setState({ stats, pending: stats.writesPending }));
+    void tv.stats().then((stats) => {
+      useRider.setState({ stats, pending: stats.writesPending });
+      // Work just landed in the outbox: ask the browser to wake us when the link is back.
+      if (stats.writesPending > 0 && !hadPending) requestBackgroundSync();
+      hadPending = stats.writesPending > 0;
+    });
   }, STATS_MS);
   cleanups.push(() => clearInterval(statsTimer));
+  cleanups.push(onFlushNudge(() => void tv.flush().catch(() => undefined)));
 
   if (clock) {
     cleanups.push(clock.onTick((t) => useRider.setState({ traceT: t })));

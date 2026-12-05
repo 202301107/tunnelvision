@@ -139,6 +139,8 @@ export interface Tunnelvision {
   /** GET /api/zones through the unshaped fetch and use the result. Returns the cell count. */
   loadZones(): Promise<number>;
   stats(): Promise<TvStats>;
+  /** Try to send everything waiting in the outbox now (Background Sync / `online` nudge). Safe to call any time. */
+  flush(): Promise<void>;
   /** Wipe caches, outbox and counters (start of a Lab run). */
   reset(): Promise<void>;
   start(): void;

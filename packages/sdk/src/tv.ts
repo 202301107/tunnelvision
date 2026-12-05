@@ -435,6 +435,10 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
       };
     },
 
+    async flush() {
+      await outbox.flush({ force: true });
+    },
+
     async reset() {
       await Promise.all([prefetchStore.clear(), loadedStore.clear(), outbox.clear()]);
       prefetched.clear();
