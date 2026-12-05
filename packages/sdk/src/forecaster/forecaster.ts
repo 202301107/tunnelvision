@@ -148,6 +148,7 @@ export function createForecaster(opts: ForecasterOptions = {}): Forecaster {
         kbpsSeries,
         confidence,
         reasons: explain(spatial, features),
+        zoneLabel: spatial ? spatial.zone.label || spatial.zone.geohash : null,
       };
     },
   };

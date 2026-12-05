@@ -68,6 +68,8 @@ export interface Forecast {
   confidence: number;
   /** Human-readable reasons, e.g. "Weak zone 'Basement P2' in 14s". */
   reasons: string[];
+  /** Label of the dead zone ahead (or underfoot), when the map says there is one. */
+  zoneLabel?: string | null;
 }
 
 export type Deadline = 'critical' | 'before-drop' | 'whenever';

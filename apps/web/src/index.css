@@ -9,5 +9,50 @@
 html,
 body,
 #root {
-  height: 100%;
+  min-height: 100%;
+}
+
+body {
+  @apply bg-ink font-sans text-paper antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Numbers should not jitter as they tick. */
+.num {
+  @apply font-mono;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One consistent, visible keyboard/touch focus ring. */
+:focus-visible {
+  outline: 3px solid #f2b33d;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Leaflet: our tiles are plain divs, keep them crisp on the dark page. */
+.tv-tile {
+  overflow: hidden;
+  background: #1b2a3f;
+}
+.tv-tile img {
+  max-width: none;
+  display: block;
+}
+.leaflet-container {
+  background: #142031;
+  font-family: inherit;
+}
+.leaflet-control-attribution {
+  background: rgba(14, 22, 34, 0.8) !important;
+  color: #f3f1ea !important;
+}
+.leaflet-control-attribution a {
+  color: #3cc6b4 !important;
 }

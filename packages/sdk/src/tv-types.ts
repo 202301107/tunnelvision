@@ -44,6 +44,11 @@ export interface TunnelvisionOptions {
   /** After a request fails every retry, serve from cache for this long before trying the network again. Default 10. */
   offlineCooldownSec?: number;
   probe?: { intervalMs?: number; probeBytes?: number; timeoutMs?: number };
+  /**
+   * Headers added to every request to the API origin (not to other origins, e.g. map tiles), called
+   * per request so a refreshed token is picked up. Typically `{ Authorization: 'Bearer ...' }`.
+   */
+  defaultHeaders?: () => Record<string, string>;
   /** Start probing and background loops immediately. Default true. */
   autoStart?: boolean;
 }
@@ -55,6 +60,7 @@ export interface TvFetchOptions {
   /** Expected size, for emulation when the server sends no Content-Length. */
   bytesHint?: number;
   signal?: AbortSignal;
+  headers?: Record<string, string>;
 }
 
 export type UploadBody = string | object | Blob | ArrayBuffer | Uint8Array;
@@ -100,18 +106,28 @@ export interface TvStats {
   writesLost: number;
 }
 
+/** A round of prefetching finished: these items are now in the cache. */
+export interface PackedEvent {
+  ids: string[];
+  bytes: number;
+  zoneLabel: string | null;
+}
+
 export type TvEvents = {
   forecast: Forecast;
   plan: Plan;
   state: StateChange;
+  packed: PackedEvent;
 };
 
 export interface Tunnelvision {
   mode: TvMode;
   fetch(url: string, opts?: TvFetchOptions): Promise<Response>;
   upload(url: string, body: UploadBody, opts?: TvUploadOptions): Promise<UploadResult>;
-  /** Tell the scheduler what the app may need. Replaces items with the same id. */
-  declare(items: readonly DeclaredItem[]): void;
+  /** Tell the scheduler what the app may need. Replaces items with the same id; `replace` drops all others. */
+  declare(items: readonly DeclaredItem[], opts?: { replace?: boolean }): void;
+  /** Ids of declared items that are in the prefetch cache right now. */
+  prefetchedIds(): string[];
   on<K extends keyof TvEvents>(event: K, cb: (payload: TvEvents[K]) => void): () => void;
   /** Predictive: the policy state. Reactive: DARK while it is serving from cache after failures, else NORMAL. */
   getState(): PolicyState;

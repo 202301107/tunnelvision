@@ -56,6 +56,7 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
     writesTotal: 0, writesDelivered: 0, writesInFlight: 0,
   };
   const prefetched = new Map<string, { bytes: number; used: boolean }>();
+  const prefetchedItemIds = new Set<string>();
   let lastFailureAt: number | undefined;
 
   const declared = new Map<string, DeclaredItem>();
@@ -77,6 +78,17 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
   const circuitOpen = (): boolean => lastFailureAt !== undefined && clock.now() - lastFailureAt < cooldownSec;
   const noteFailure = (): void => void (lastFailureAt = clock.now());
   const noteSuccess = (): void => void (lastFailureAt = undefined);
+
+  const apiOrigin = ((): string | undefined => {
+    try {
+      return new URL(opts.apiBase || globalThis.location?.href).origin;
+    } catch {
+      return undefined;
+    }
+  })();
+  /** Auth-style headers go to the API only, never to third parties (map tiles, CDNs). */
+  const apiHeaders = (abs: string): Record<string, string> =>
+    opts.defaultHeaders && apiOrigin && abs.startsWith(`${apiOrigin}/`) ? opts.defaultHeaders() : {};
 
   // ------------------------------------------------------------------ outbox
   const outbox = createOutbox({
@@ -120,16 +132,23 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
         isCached: (item) => prefetchStore.has(resolveUrl(item.url)),
         flushOutbox: (force) => outbox.flush({ force }),
         prefetch: async (items, signal) => {
-          await prefetchItems(items, {
-            fetch: shaped,
+          let roundBytes = 0;
+          const result = await prefetchItems(items, {
+            fetch: (url, init) =>
+              shaped(url, { ...init, headers: { ...apiHeaders(url), ...(init.headers as Record<string, string> | undefined) } }),
             store: prefetchStore,
             resolveUrl,
             signal,
-            onStored: (_item, bytes, url) => {
+            onStored: (item, bytes, url) => {
               prefetched.set(url, { bytes, used: false });
+              prefetchedItemIds.add(item.id);
               c.bytesNetwork += bytes;
+              roundBytes += bytes;
             },
           });
+          if (result.fetched.length > 0) {
+            events.emit('packed', { ids: result.fetched, bytes: roundBytes, zoneLabel: latestForecast?.zoneLabel ?? null });
+          }
         },
       })
     : undefined;
@@ -195,7 +214,7 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
     return loadedStore.get(abs);
   }
 
-  async function read(url: string, o: { deadline?: Deadline; bytesHint?: number; signal?: AbortSignal }): Promise<Response> {
+  async function read(url: string, o: { deadline?: Deadline; bytesHint?: number; signal?: AbortSignal; headers?: Record<string, string> }): Promise<Response> {
     const abs = resolveUrl(url);
 
     // A prefetched copy is always the best answer: it is already here.
@@ -222,7 +241,7 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
     }
 
     try {
-      const f = await fetchBuffered(net, abs, { signal: o.signal, bytesHint: o.bytesHint }, retry);
+      const f = await fetchBuffered(net, abs, { signal: o.signal, bytesHint: o.bytesHint, headers: { ...apiHeaders(abs), ...o.headers } }, retry);
       noteSuccess();
       c.bytesNetwork += f.body.byteLength;
       if (f.status >= 200 && f.status < 300) await loadedStore.put(abs, toResponse(f));
@@ -271,7 +290,7 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
     const key = o.idempotencyKey ?? crypto.randomUUID();
     const method = o.method ?? 'POST';
     const prepared = await prepareBody(body, o.contentType);
-    const headers = { ...prepared.headers, ...o.headers, 'Idempotency-Key': key };
+    const headers = { ...apiHeaders(abs), ...prepared.headers, ...o.headers, 'Idempotency-Key': key };
     const priority = DEADLINE_RANK[o.deadline ?? 'before-drop'] * 100 + (o.value ?? 50);
 
     const state = getState();
@@ -356,11 +375,13 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
       }
     },
 
-    declare(items) {
+    declare(items, declareOpts) {
+      if (declareOpts?.replace) declared.clear();
       for (const item of items) declared.set(item.id, item);
       policy?.replan();
     },
 
+    prefetchedIds: () => [...prefetchedItemIds],
     on: (event, cb) => events.on(event, cb),
     getState,
     getForecast: () => latestForecast,
@@ -417,6 +438,7 @@ export function createTunnelvision(opts: TunnelvisionOptions): Tunnelvision {
     async reset() {
       await Promise.all([prefetchStore.clear(), loadedStore.clear(), outbox.clear()]);
       prefetched.clear();
+      prefetchedItemIds.clear();
       declared.clear();
       forecaster.reset();
       lastFailureAt = undefined;

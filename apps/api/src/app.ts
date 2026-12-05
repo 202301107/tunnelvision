@@ -2,6 +2,7 @@ import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
+import { createGunzip } from 'node:zlib';
 import { ZodError } from 'zod';
 import { env } from './env.js';
 import { healthRoutes } from './routes/health.js';
@@ -25,6 +26,20 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(cors, { origin: env.WEB_ORIGIN, credentials: true });
   await app.register(jwt, { secret: env.JWT_SECRET });
   await app.register(multipart, { limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
+
+  // The SDK gzips JSON uploads while a drop is near (Content-Encoding: gzip). Fastify does not
+  // decompress request bodies on its own, so do it before the body parser sees them.
+  app.addHook('preParsing', async (req, _reply, payload) => {
+    if (String(req.headers['content-encoding'] ?? '').toLowerCase() !== 'gzip') return payload;
+    delete req.headers['content-encoding'];
+    delete req.headers['content-length']; // the compressed length no longer describes the stream
+    const gunzip = createGunzip();
+    gunzip.on('error', (err: Error & { statusCode?: number }) => {
+      err.statusCode = 400; // a corrupt body is the client's fault, not a 500
+      err.message = 'invalid gzip body';
+    });
+    return payload.pipe(gunzip);
+  });
 
   // JWT guard on everything except the public allowlist.
   app.addHook('onRequest', async (req, reply) => {

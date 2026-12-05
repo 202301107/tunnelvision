@@ -42,12 +42,24 @@ async function getOrderForRider(id: string, rider: number): Promise<OrderRow | u
 }
 
 export async function orderRoutes(app: FastifyInstance): Promise<void> {
+  // The rider's whole pending queue, in delivery order. The app uses it to pre-pack the order
+  // after the current one before the network drops.
+  app.get('/api/orders', async (req) => {
+    const res = await pool.query<OrderRow>(
+      `SELECT ${PUBLIC_ORDER_COLUMNS} FROM orders
+       WHERE rider_id = $1 AND status <> 'delivered'
+       ORDER BY created_at ASC, id ASC`,
+      [riderId(req)]
+    );
+    return { orders: res.rows };
+  });
+
   // Next pending order for the authenticated rider.
   app.get('/api/orders/next', async (req, reply) => {
     const res = await pool.query<OrderRow>(
       `SELECT ${PUBLIC_ORDER_COLUMNS} FROM orders
-       WHERE rider_id = $1 AND status = 'pending'
-       ORDER BY created_at ASC LIMIT 1`,
+       WHERE rider_id = $1 AND status <> 'delivered'
+       ORDER BY created_at ASC, id ASC LIMIT 1`,
       [riderId(req)]
     );
     if (!res.rows[0]) return reply.code(404).send({ error: 'no pending orders' });

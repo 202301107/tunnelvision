@@ -13,9 +13,9 @@ const tabs = [
 
 export function App() {
   return (
-    <div className="flex min-h-full flex-col bg-slate-900 text-slate-100">
-      <header className="flex items-center gap-4 border-b border-slate-700 px-4 py-3">
-        <span className="font-semibold tracking-tight">Tunnelvision</span>
+    <div className="flex min-h-full flex-col bg-ink font-sans text-paper">
+      <header className="flex items-center gap-4 border-b border-ink-600 px-4 py-2">
+        <span className="font-display text-lg font-bold tracking-tight">Tunnelvision</span>
         <nav className="flex gap-1 text-sm">
           {tabs.map((t) => (
             <NavLink
@@ -23,7 +23,7 @@ export function App() {
               to={t.to}
               end={t.end}
               className={({ isActive }) =>
-                `rounded px-2 py-1 ${isActive ? 'bg-slate-700 text-white' : 'text-slate-300 hover:text-white'}`
+                `flex min-h-11 items-center rounded-full px-3 ${isActive ? 'bg-ink-600 text-paper' : 'text-paper/70 hover:text-paper'}`
               }
             >
               {t.label}

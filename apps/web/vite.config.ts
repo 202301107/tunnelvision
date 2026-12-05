@@ -11,7 +11,7 @@ export default defineConfig({
       filename: 'sw.ts',
       registerType: 'autoUpdate',
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
       },
       devOptions: {
         enabled: false,
@@ -20,8 +20,8 @@ export default defineConfig({
         name: 'Tunnelvision',
         short_name: 'Tunnelvision',
         description: 'Predictive, network-aware delivery app',
-        theme_color: '#0f172a',
-        background_color: '#0f172a',
+        theme_color: '#0E1622',
+        background_color: '#0E1622',
         display: 'standalone',
         start_url: '/',
         icons: [],

@@ -5,7 +5,7 @@ import { createClock, createEmulator } from './emulator/index.js';
 import { destinationPoint } from './forecaster/geo.js';
 import { createTunnelvision } from './tv.js';
 import type { StateChange } from './policy/index.js';
-import type { Tunnelvision, TvStats } from './tv-types.js';
+import type { PackedEvent, Tunnelvision, TvStats } from './tv-types.js';
 import type { TraceSample, ZoneCell } from './types.js';
 
 /**
@@ -62,6 +62,7 @@ describe('predictive vs reactive over the same trace', () => {
   let pred: Tunnelvision;
   let reac: Tunnelvision;
   const stateLog: StateChange[] = [];
+  const packed: PackedEvent[] = [];
   let wireAtDark = Infinity;
   const out: {
     predMenu?: Response; reacMenu?: unknown; reacLoaded?: Response;
@@ -74,6 +75,7 @@ describe('predictive vs reactive over the same trace', () => {
     const emuR = createEmulator(trace, { seed: 1, clock, baseFetch: sr.fetchImpl });
     pred = createTunnelvision({ apiBase: 'http://api.test', mode: 'predictive', emulator: emuP, zones: [ZONE], caches: null, namespace: 'p', outbox: { name: 'e2e-p', dexie: idb } });
     reac = createTunnelvision({ apiBase: 'http://api.test', mode: 'reactive', emulator: emuR, zones: [ZONE], caches: null, namespace: 'r', outbox: { name: 'e2e-r', dexie: idb } });
+    pred.on('packed', (p) => packed.push(p));
     pred.on('state', (c) => {
       stateLog.push(c);
       if (c.to === 'DARK') wireAtDark = Math.min(wireAtDark, sp.wire.length);
@@ -129,6 +131,16 @@ describe('predictive vs reactive over the same trace', () => {
     const prepare = stateLog[0].forecast;
     expect(prepare.etaDarkSec).not.toBeNull();
     expect(prepare.reasons[0]).toMatch(/Weak zone 'Basement P2'/);
+    expect(prepare.zoneLabel).toBe('Basement P2');
+  });
+
+  it('announces what it packed, with the zone it is packing for', () => {
+    expect(packed.length).toBeGreaterThan(0);
+    const first = packed[0];
+    expect(first.zoneLabel).toBe('Basement P2');
+    expect(first.ids).toEqual(expect.arrayContaining(['menu']));
+    expect(first.bytes).toBeGreaterThanOrEqual(30 * KB);
+    expect(pred.prefetchedIds()).toEqual(expect.arrayContaining(['menu', 'map']));
   });
 
   it('finished prefetching before dark (t < 28 trace-seconds)', () => {
