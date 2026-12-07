@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { markDelivered, nextOrder, submitProof } from '../state/actions';
+import { boot, markDelivered, nextOrder, submitProof } from '../state/actions';
 import { formatBytes } from '../lib/format';
 import { useRider, useSession } from '../state/store';
 import { OrderMap } from './OrderMap';
@@ -14,12 +14,27 @@ export function OrderCard() {
   const order = useRider((s) => s.current);
   const progress = useRider((s) => (s.current ? s.progress[s.current.id] : undefined));
   const busy = useRider((s) => s.busy);
+  const mode = useRider((s) => s.mode);
   const [otpOpen, setOtpOpen] = useState(false);
   const file = useRef<HTMLInputElement>(null);
 
-  if (!ready) return <Panel>Loading your orders…</Panel>;
-  if (error && !order) return <Panel>Could not load orders: {error}</Panel>;
-  if (!order) return <Panel>All orders delivered. Nice work.</Panel>;
+  if (!ready) return <Panel role="status">Loading your orders…</Panel>;
+  if (error && !order) {
+    return (
+      <Panel role="alert">
+        <p className="font-semibold">Could not load orders</p>
+        <p className="mt-1 text-sm">{error}</p>
+        <button
+          type="button"
+          className="mt-4 min-h-touch rounded-2xl border-2 border-teal px-5 text-base font-bold text-teal"
+          onClick={() => void boot(ses, mode === 'trace' ? 'trace' : 'live')}
+        >
+          Try again
+        </button>
+      </Panel>
+    );
+  }
+  if (!order) return <Panel role="status">All orders delivered. Nice work.</Panel>;
 
   const delivered = !!progress?.delivered;
   const otp = progress?.otp;
@@ -93,6 +108,10 @@ export function OrderCard() {
   );
 }
 
-function Panel({ children }: { children: React.ReactNode }) {
-  return <section className="rounded-3xl border border-ink-600 bg-ink-800 p-6 text-center text-paper/80">{children}</section>;
+function Panel({ role, children }: { role: 'status' | 'alert'; children: React.ReactNode }) {
+  return (
+    <section role={role} className="rounded-3xl border border-ink-600 bg-ink-800 p-6 text-center text-paper/80">
+      {children}
+    </section>
+  );
 }

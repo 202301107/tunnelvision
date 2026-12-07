@@ -1,0 +1,1100 @@
+{
+  "traceId": "blr-metro-commute",
+  "traceSeconds": 240,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "runs": [
+    {
+      "seed": 1,
+      "reactive": {
+        "actionsCompleted": 6,
+        "stepsTotal": 6,
+        "actionsFailed": 2,
+        "stallMs": 26140,
+        "completionSec": 187.84962376237624,
+        "complete": true,
+        "bytesUsed": 651632,
+        "bytesProbe": 0,
+        "bytesWasted": 0,
+        "bytesPrefetched": 0,
+        "writesTotal": 3,
+        "serverSyncedAtSec": 89,
+        "writesLost": 0
+      },
+      "predictive": {
+        "actionsCompleted": 6,
+        "stepsTotal": 6,
+        "actionsFailed": 0,
+        "stallMs": 290,
+        "completionSec": 162,
+        "complete": true,
+        "bytesUsed": 1828120,
+        "bytesProbe": 1114112,
+        "bytesWasted": 332627,
+        "bytesPrefetched": 406661,
+        "writesTotal": 3,
+        "serverSyncedAtSec": 90,
+        "writesLost": 0
+      },
+      "steps": {
+        "reactive": [
+          {
+            "id": "open",
+            "label": "Open the order",
+            "scheduledAt": 3,
+            "startedAt": 3,
+            "endedAt": 3.1483963168380806,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.14839631683808063,
+            "outcome": "done"
+          },
+          {
+            "id": "map",
+            "label": "View the map",
+            "scheduledAt": 8,
+            "startedAt": 8,
+            "endedAt": 8.067729922415602,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0677299224156016,
+            "outcome": "done"
+          },
+          {
+            "id": "otp",
+            "label": "Enter the OTP",
+            "scheduledAt": 48,
+            "startedAt": 48,
+            "endedAt": 48.07414088890675,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0741408889067472,
+            "outcome": "done"
+          },
+          {
+            "id": "photo",
+            "label": "Upload the 300 KB proof photo",
+            "scheduledAt": 64,
+            "startedAt": 64,
+            "endedAt": 68,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 4,
+            "outcome": "done"
+          },
+          {
+            "id": "deliver",
+            "label": "Mark delivered",
+            "scheduledAt": 74,
+            "startedAt": 74,
+            "endedAt": 74,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "next",
+            "label": "Take the next order (and its map)",
+            "scheduledAt": 165,
+            "startedAt": 165,
+            "endedAt": 190.84962376237624,
+            "attempts": 3,
+            "failedAttempts": 2,
+            "stallSec": 21.84962376237624,
+            "outcome": "done",
+            "note": "5 of 9 map tiles did not load"
+          }
+        ],
+        "predictive": [
+          {
+            "id": "open",
+            "label": "Open the order",
+            "scheduledAt": 3,
+            "startedAt": 3,
+            "endedAt": 3.1483989015131115,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.14839890151311153,
+            "outcome": "done"
+          },
+          {
+            "id": "map",
+            "label": "View the map",
+            "scheduledAt": 8,
+            "startedAt": 8,
+            "endedAt": 8.067729922415602,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0677299224156016,
+            "outcome": "done"
+          },
+          {
+            "id": "otp",
+            "label": "Enter the OTP",
+            "scheduledAt": 48,
+            "startedAt": 48,
+            "endedAt": 48.074170783031725,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.07417078303172531,
+            "outcome": "done"
+          },
+          {
+            "id": "photo",
+            "label": "Upload the 300 KB proof photo",
+            "scheduledAt": 64,
+            "startedAt": 64,
+            "endedAt": 64,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "deliver",
+            "label": "Mark delivered",
+            "scheduledAt": 74,
+            "startedAt": 74,
+            "endedAt": 74,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "next",
+            "label": "Take the next order (and its map)",
+            "scheduledAt": 165,
+            "startedAt": 165,
+            "endedAt": 165,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          }
+        ]
+      },
+      "cleanStart": true
+    },
+    {
+      "seed": 2,
+      "reactive": {
+        "actionsCompleted": 6,
+        "stepsTotal": 6,
+        "actionsFailed": 2,
+        "stallMs": 26140,
+        "completionSec": 187.84962376237624,
+        "complete": true,
+        "bytesUsed": 651632,
+        "bytesProbe": 0,
+        "bytesWasted": 0,
+        "bytesPrefetched": 0,
+        "writesTotal": 3,
+        "serverSyncedAtSec": 89,
+        "writesLost": 0
+      },
+      "predictive": {
+        "actionsCompleted": 6,
+        "stepsTotal": 6,
+        "actionsFailed": 0,
+        "stallMs": 290,
+        "completionSec": 162,
+        "complete": true,
+        "bytesUsed": 1828119,
+        "bytesProbe": 1114112,
+        "bytesWasted": 332627,
+        "bytesPrefetched": 406661,
+        "writesTotal": 3,
+        "serverSyncedAtSec": 90,
+        "writesLost": 0
+      },
+      "steps": {
+        "reactive": [
+          {
+            "id": "open",
+            "label": "Open the order",
+            "scheduledAt": 3,
+            "startedAt": 3,
+            "endedAt": 3.1483963168380806,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.14839631683808063,
+            "outcome": "done"
+          },
+          {
+            "id": "map",
+            "label": "View the map",
+            "scheduledAt": 8,
+            "startedAt": 8,
+            "endedAt": 8.067729922415602,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0677299224156016,
+            "outcome": "done"
+          },
+          {
+            "id": "otp",
+            "label": "Enter the OTP",
+            "scheduledAt": 48,
+            "startedAt": 48,
+            "endedAt": 48.07414088890675,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0741408889067472,
+            "outcome": "done"
+          },
+          {
+            "id": "photo",
+            "label": "Upload the 300 KB proof photo",
+            "scheduledAt": 64,
+            "startedAt": 64,
+            "endedAt": 68,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 4,
+            "outcome": "done"
+          },
+          {
+            "id": "deliver",
+            "label": "Mark delivered",
+            "scheduledAt": 74,
+            "startedAt": 74,
+            "endedAt": 74,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "next",
+            "label": "Take the next order (and its map)",
+            "scheduledAt": 165,
+            "startedAt": 165,
+            "endedAt": 190.84962376237624,
+            "attempts": 3,
+            "failedAttempts": 2,
+            "stallSec": 21.84962376237624,
+            "outcome": "done",
+            "note": "5 of 9 map tiles did not load"
+          }
+        ],
+        "predictive": [
+          {
+            "id": "open",
+            "label": "Open the order",
+            "scheduledAt": 3,
+            "startedAt": 3,
+            "endedAt": 3.1483989015131115,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.14839890151311153,
+            "outcome": "done"
+          },
+          {
+            "id": "map",
+            "label": "View the map",
+            "scheduledAt": 8,
+            "startedAt": 8,
+            "endedAt": 8.067729922415602,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0677299224156016,
+            "outcome": "done"
+          },
+          {
+            "id": "otp",
+            "label": "Enter the OTP",
+            "scheduledAt": 48,
+            "startedAt": 48,
+            "endedAt": 48.074172443816444,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.07417244381644394,
+            "outcome": "done"
+          },
+          {
+            "id": "photo",
+            "label": "Upload the 300 KB proof photo",
+            "scheduledAt": 64,
+            "startedAt": 64,
+            "endedAt": 64,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "deliver",
+            "label": "Mark delivered",
+            "scheduledAt": 74,
+            "startedAt": 74,
+            "endedAt": 74,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "next",
+            "label": "Take the next order (and its map)",
+            "scheduledAt": 165,
+            "startedAt": 165,
+            "endedAt": 165,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          }
+        ]
+      },
+      "cleanStart": true
+    },
+    {
+      "seed": 3,
+      "reactive": {
+        "actionsCompleted": 6,
+        "stepsTotal": 6,
+        "actionsFailed": 3,
+        "stallMs": 26379,
+        "completionSec": 190.08918382477873,
+        "complete": true,
+        "bytesUsed": 651632,
+        "bytesProbe": 0,
+        "bytesWasted": 0,
+        "bytesPrefetched": 0,
+        "writesTotal": 3,
+        "serverSyncedAtSec": 89,
+        "writesLost": 0
+      },
+      "predictive": {
+        "actionsCompleted": 6,
+        "stepsTotal": 6,
+        "actionsFailed": 0,
+        "stallMs": 290,
+        "completionSec": 162,
+        "complete": true,
+        "bytesUsed": 1862937,
+        "bytesProbe": 1130496,
+        "bytesWasted": 351059,
+        "bytesPrefetched": 425093,
+        "writesTotal": 3,
+        "serverSyncedAtSec": 90,
+        "writesLost": 0
+      },
+      "steps": {
+        "reactive": [
+          {
+            "id": "open",
+            "label": "Open the order",
+            "scheduledAt": 3,
+            "startedAt": 3,
+            "endedAt": 3.1483963168380806,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.14839631683808063,
+            "outcome": "done"
+          },
+          {
+            "id": "map",
+            "label": "View the map",
+            "scheduledAt": 8,
+            "startedAt": 8,
+            "endedAt": 8.067729922415602,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0677299224156016,
+            "outcome": "done"
+          },
+          {
+            "id": "otp",
+            "label": "Enter the OTP",
+            "scheduledAt": 48,
+            "startedAt": 48,
+            "endedAt": 48.07414088890675,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0741408889067472,
+            "outcome": "done"
+          },
+          {
+            "id": "photo",
+            "label": "Upload the 300 KB proof photo",
+            "scheduledAt": 64,
+            "startedAt": 64,
+            "endedAt": 68,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 4,
+            "outcome": "done"
+          },
+          {
+            "id": "deliver",
+            "label": "Mark delivered",
+            "scheduledAt": 74,
+            "startedAt": 74,
+            "endedAt": 74,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "next",
+            "label": "Take the next order (and its map)",
+            "scheduledAt": 165,
+            "startedAt": 165,
+            "endedAt": 193.08918382477873,
+            "attempts": 4,
+            "failedAttempts": 3,
+            "stallSec": 22.08918382477873,
+            "outcome": "done",
+            "note": "2 of 9 map tiles did not load"
+          }
+        ],
+        "predictive": [
+          {
+            "id": "open",
+            "label": "Open the order",
+            "scheduledAt": 3,
+            "startedAt": 3,
+            "endedAt": 3.1483989015131115,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.14839890151311153,
+            "outcome": "done"
+          },
+          {
+            "id": "map",
+            "label": "View the map",
+            "scheduledAt": 8,
+            "startedAt": 8,
+            "endedAt": 8.067729922415602,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0677299224156016,
+            "outcome": "done"
+          },
+          {
+            "id": "otp",
+            "label": "Enter the OTP",
+            "scheduledAt": 48,
+            "startedAt": 48,
+            "endedAt": 48.07417410460116,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.07417410460116258,
+            "outcome": "done"
+          },
+          {
+            "id": "photo",
+            "label": "Upload the 300 KB proof photo",
+            "scheduledAt": 64,
+            "startedAt": 64,
+            "endedAt": 64,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "deliver",
+            "label": "Mark delivered",
+            "scheduledAt": 74,
+            "startedAt": 74,
+            "endedAt": 74,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "next",
+            "label": "Take the next order (and its map)",
+            "scheduledAt": 165,
+            "startedAt": 165,
+            "endedAt": 165,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          }
+        ]
+      },
+      "cleanStart": true
+    },
+    {
+      "seed": 4,
+      "reactive": {
+        "actionsCompleted": 6,
+        "stepsTotal": 6,
+        "actionsFailed": 2,
+        "stallMs": 26140,
+        "completionSec": 187.84962376237624,
+        "complete": true,
+        "bytesUsed": 651632,
+        "bytesProbe": 0,
+        "bytesWasted": 0,
+        "bytesPrefetched": 0,
+        "writesTotal": 3,
+        "serverSyncedAtSec": 89,
+        "writesLost": 0
+      },
+      "predictive": {
+        "actionsCompleted": 6,
+        "stepsTotal": 6,
+        "actionsFailed": 0,
+        "stallMs": 290,
+        "completionSec": 162,
+        "complete": true,
+        "bytesUsed": 1828121,
+        "bytesProbe": 1114112,
+        "bytesWasted": 332627,
+        "bytesPrefetched": 406661,
+        "writesTotal": 3,
+        "serverSyncedAtSec": 90,
+        "writesLost": 0
+      },
+      "steps": {
+        "reactive": [
+          {
+            "id": "open",
+            "label": "Open the order",
+            "scheduledAt": 3,
+            "startedAt": 3,
+            "endedAt": 3.1483963168380806,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.14839631683808063,
+            "outcome": "done"
+          },
+          {
+            "id": "map",
+            "label": "View the map",
+            "scheduledAt": 8,
+            "startedAt": 8,
+            "endedAt": 8.067729922415602,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0677299224156016,
+            "outcome": "done"
+          },
+          {
+            "id": "otp",
+            "label": "Enter the OTP",
+            "scheduledAt": 48,
+            "startedAt": 48,
+            "endedAt": 48.07414088890675,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0741408889067472,
+            "outcome": "done"
+          },
+          {
+            "id": "photo",
+            "label": "Upload the 300 KB proof photo",
+            "scheduledAt": 64,
+            "startedAt": 64,
+            "endedAt": 68,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 4,
+            "outcome": "done"
+          },
+          {
+            "id": "deliver",
+            "label": "Mark delivered",
+            "scheduledAt": 74,
+            "startedAt": 74,
+            "endedAt": 74,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "next",
+            "label": "Take the next order (and its map)",
+            "scheduledAt": 165,
+            "startedAt": 165,
+            "endedAt": 190.84962376237624,
+            "attempts": 3,
+            "failedAttempts": 2,
+            "stallSec": 21.84962376237624,
+            "outcome": "done",
+            "note": "5 of 9 map tiles did not load"
+          }
+        ],
+        "predictive": [
+          {
+            "id": "open",
+            "label": "Open the order",
+            "scheduledAt": 3,
+            "startedAt": 3,
+            "endedAt": 3.1483989015131115,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.14839890151311153,
+            "outcome": "done"
+          },
+          {
+            "id": "map",
+            "label": "View the map",
+            "scheduledAt": 8,
+            "startedAt": 8,
+            "endedAt": 8.067729922415602,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0677299224156016,
+            "outcome": "done"
+          },
+          {
+            "id": "otp",
+            "label": "Enter the OTP",
+            "scheduledAt": 48,
+            "startedAt": 48,
+            "endedAt": 48.07417410460116,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.07417410460116258,
+            "outcome": "done"
+          },
+          {
+            "id": "photo",
+            "label": "Upload the 300 KB proof photo",
+            "scheduledAt": 64,
+            "startedAt": 64,
+            "endedAt": 64,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "deliver",
+            "label": "Mark delivered",
+            "scheduledAt": 74,
+            "startedAt": 74,
+            "endedAt": 74,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "next",
+            "label": "Take the next order (and its map)",
+            "scheduledAt": 165,
+            "startedAt": 165,
+            "endedAt": 165,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          }
+        ]
+      },
+      "cleanStart": true
+    },
+    {
+      "seed": 5,
+      "reactive": {
+        "actionsCompleted": 6,
+        "stepsTotal": 6,
+        "actionsFailed": 2,
+        "stallMs": 26140,
+        "completionSec": 187.84962376237624,
+        "complete": true,
+        "bytesUsed": 651632,
+        "bytesProbe": 0,
+        "bytesWasted": 0,
+        "bytesPrefetched": 0,
+        "writesTotal": 3,
+        "serverSyncedAtSec": 89,
+        "writesLost": 0
+      },
+      "predictive": {
+        "actionsCompleted": 6,
+        "stepsTotal": 6,
+        "actionsFailed": 0,
+        "stallMs": 290,
+        "completionSec": 162,
+        "complete": true,
+        "bytesUsed": 1774872,
+        "bytesProbe": 1097728,
+        "bytesWasted": 295763,
+        "bytesPrefetched": 369797,
+        "writesTotal": 3,
+        "serverSyncedAtSec": 90,
+        "writesLost": 0
+      },
+      "steps": {
+        "reactive": [
+          {
+            "id": "open",
+            "label": "Open the order",
+            "scheduledAt": 3,
+            "startedAt": 3,
+            "endedAt": 3.1483963168380806,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.14839631683808063,
+            "outcome": "done"
+          },
+          {
+            "id": "map",
+            "label": "View the map",
+            "scheduledAt": 8,
+            "startedAt": 8,
+            "endedAt": 8.067729922415602,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0677299224156016,
+            "outcome": "done"
+          },
+          {
+            "id": "otp",
+            "label": "Enter the OTP",
+            "scheduledAt": 48,
+            "startedAt": 48,
+            "endedAt": 48.07414088890675,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0741408889067472,
+            "outcome": "done"
+          },
+          {
+            "id": "photo",
+            "label": "Upload the 300 KB proof photo",
+            "scheduledAt": 64,
+            "startedAt": 64,
+            "endedAt": 68,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 4,
+            "outcome": "done"
+          },
+          {
+            "id": "deliver",
+            "label": "Mark delivered",
+            "scheduledAt": 74,
+            "startedAt": 74,
+            "endedAt": 74,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "next",
+            "label": "Take the next order (and its map)",
+            "scheduledAt": 165,
+            "startedAt": 165,
+            "endedAt": 190.84962376237624,
+            "attempts": 3,
+            "failedAttempts": 2,
+            "stallSec": 21.84962376237624,
+            "outcome": "done",
+            "note": "5 of 9 map tiles did not load"
+          }
+        ],
+        "predictive": [
+          {
+            "id": "open",
+            "label": "Open the order",
+            "scheduledAt": 3,
+            "startedAt": 3,
+            "endedAt": 3.1483989015131115,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.14839890151311153,
+            "outcome": "done"
+          },
+          {
+            "id": "map",
+            "label": "View the map",
+            "scheduledAt": 8,
+            "startedAt": 8,
+            "endedAt": 8.067729922415602,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.0677299224156016,
+            "outcome": "done"
+          },
+          {
+            "id": "otp",
+            "label": "Enter the OTP",
+            "scheduledAt": 48,
+            "startedAt": 48,
+            "endedAt": 48.074172443816444,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0.07417244381644394,
+            "outcome": "done"
+          },
+          {
+            "id": "photo",
+            "label": "Upload the 300 KB proof photo",
+            "scheduledAt": 64,
+            "startedAt": 64,
+            "endedAt": 64,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "deliver",
+            "label": "Mark delivered",
+            "scheduledAt": 74,
+            "startedAt": 74,
+            "endedAt": 74,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          },
+          {
+            "id": "next",
+            "label": "Take the next order (and its map)",
+            "scheduledAt": 165,
+            "startedAt": 165,
+            "endedAt": 165,
+            "attempts": 1,
+            "failedAttempts": 0,
+            "stallSec": 0,
+            "outcome": "done"
+          }
+        ]
+      },
+      "cleanStart": true
+    }
+  ],
+  "setup": {
+    "clock": "virtual (deterministic): trace time advances only when no real I/O is in flight",
+    "scenario": "open order, view map, enter OTP, upload proof photo, mark delivered, next order and its map",
+    "retryGapSec": 2,
+    "giveUpAfterSec": 60,
+    "photoBytes": 300000,
+    "mapTileBytes": 18432,
+    "sides": "reactive, predictive",
+    "offlineCooldownSec": 10,
+    "allCleanStarts": true
+  },
+  "finishedAt": "2026-12-07T19:47:20.022Z",
+  "wallSeconds": 169.8,
+  "summary": [
+    {
+      "metric": "actionsCompleted",
+      "label": "Actions completed (of 6)",
+      "reactive": {
+        "mean": 6,
+        "std": 0,
+        "min": 6,
+        "max": 6,
+        "n": 5
+      },
+      "predictive": {
+        "mean": 6,
+        "std": 0,
+        "min": 6,
+        "max": 6,
+        "n": 5
+      },
+      "change": {
+        "words": "no change in actions completed",
+        "verdict": "same",
+        "pct": 0
+      }
+    },
+    {
+      "metric": "actionsFailed",
+      "label": "Failed attempts",
+      "reactive": {
+        "mean": 2.2,
+        "std": 0.4472135954999579,
+        "min": 2,
+        "max": 3,
+        "n": 5
+      },
+      "predictive": {
+        "mean": 0,
+        "std": 0,
+        "min": 0,
+        "max": 0,
+        "n": 5
+      },
+      "change": {
+        "words": "−100% failed attempts",
+        "verdict": "better",
+        "pct": -100
+      }
+    },
+    {
+      "metric": "stallMs",
+      "label": "Total stall time",
+      "reactive": {
+        "mean": 26187.8,
+        "std": 106.88404932448995,
+        "min": 26140,
+        "max": 26379,
+        "n": 5
+      },
+      "predictive": {
+        "mean": 290,
+        "std": 0,
+        "min": 290,
+        "max": 290,
+        "n": 5
+      },
+      "change": {
+        "words": "−99% stall time",
+        "verdict": "better",
+        "pct": -98.89261411802443
+      }
+    },
+    {
+      "metric": "completionSec",
+      "label": "Task completion time",
+      "reactive": {
+        "mean": 188.29753577485675,
+        "std": 1.0015617078451273,
+        "min": 187.84962376237624,
+        "max": 190.08918382477873,
+        "n": 5
+      },
+      "predictive": {
+        "mean": 162,
+        "std": 0,
+        "min": 162,
+        "max": 162,
+        "n": 5
+      },
+      "change": {
+        "words": "−14% completion time",
+        "verdict": "better",
+        "pct": -13.965947916758795
+      }
+    },
+    {
+      "metric": "bytesUsed",
+      "label": "Bytes used",
+      "reactive": {
+        "mean": 651632,
+        "std": 0,
+        "min": 651632,
+        "max": 651632,
+        "n": 5
+      },
+      "predictive": {
+        "mean": 1824433.8,
+        "std": 31542.164806810582,
+        "min": 1774872,
+        "max": 1862937,
+        "n": 5
+      },
+      "change": {
+        "words": "+180% bytes used",
+        "verdict": "worse",
+        "pct": 179.97916001669654
+      }
+    },
+    {
+      "metric": "bytesWasted",
+      "label": "Bytes wasted",
+      "reactive": {
+        "mean": 0,
+        "std": 0,
+        "min": 0,
+        "max": 0,
+        "n": 5
+      },
+      "predictive": {
+        "mean": 328940.6,
+        "std": 20191.244359870445,
+        "min": 295763,
+        "max": 351059,
+        "n": 5
+      },
+      "change": {
+        "words": "+321.2 KB bytes wasted (baseline 0)",
+        "verdict": "worse",
+        "pct": null
+      }
+    },
+    {
+      "metric": "writesLost",
+      "label": "Writes lost",
+      "reactive": {
+        "mean": 0,
+        "std": 0,
+        "min": 0,
+        "max": 0,
+        "n": 5
+      },
+      "predictive": {
+        "mean": 0,
+        "std": 0,
+        "min": 0,
+        "max": 0,
+        "n": 5
+      },
+      "change": {
+        "words": "no change in writes lost",
+        "verdict": "same",
+        "pct": null
+      }
+    },
+    {
+      "metric": "bytesProbe",
+      "label": "of which probes",
+      "reactive": {
+        "mean": 0,
+        "std": 0,
+        "min": 0,
+        "max": 0,
+        "n": 5
+      },
+      "predictive": {
+        "mean": 1114112,
+        "std": 11585.237502960395,
+        "min": 1097728,
+        "max": 1130496,
+        "n": 5
+      },
+      "change": {
+        "words": "+1.06 MB probe bytes (baseline 0)",
+        "verdict": "worse",
+        "pct": null
+      }
+    },
+    {
+      "metric": "serverSyncedAtSec",
+      "label": "Server has all writes at",
+      "reactive": {
+        "mean": 89,
+        "std": 0,
+        "min": 89,
+        "max": 89,
+        "n": 5
+      },
+      "predictive": {
+        "mean": 90,
+        "std": 0,
+        "min": 90,
+        "max": 90,
+        "n": 5
+      },
+      "change": {
+        "words": "+1% time to sync",
+        "verdict": "worse",
+        "pct": 1.1235955056179776
+      }
+    }
+  ]
+}
