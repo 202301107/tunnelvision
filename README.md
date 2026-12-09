@@ -9,8 +9,7 @@ By Shambhavi Singh · Hackathon problem SNH-WD-04 "WebPulse: Predictive Network-
 | Live app | https://tunnelvision-zeta.vercel.app |
 | Benchmark Lab | https://tunnelvision-zeta.vercel.app/lab |
 | API health | https://tunnelvision-api.onrender.com/api/health |
-| Demo video | [DEMO VIDEO: youtu.be link] |
-| Demo GIF | [DEMO GIF] |
+| Demo video | https://youtu.be/-8Mi60TTmJw |
 
 > The API runs on Render's free tier, which sleeps when idle. The first visit after a break can take **up to a minute** to wake; the app shows a "Waking the server up" screen meanwhile. Opening the health link first wakes it.
 
